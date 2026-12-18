@@ -9,69 +9,69 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/evm/plugin/evm"
-	"github.com/luxfi/log"
-	"github.com/luxfi/sys/ulimit"
-	"github.com/luxfi/version"
-	"github.com/luxfi/vm/rpc"
+	"lux.network/evm/plugin/evm"
+	"lux.network/log"
+	"lux.network/sys/ulimit"
+	"lux.network/version"
+	"lux.network/vm/rpc"
 
 	// ── Curves ───────────────────────────────────────────
-	_ "github.com/luxfi/precompile/ed25519"   // 0x3211 Ed25519 verify
-	_ "github.com/luxfi/precompile/secp256r1" // 0x0100 P-256 verify (EIP-7212)
-	_ "github.com/luxfi/precompile/sr25519"   // 0x0A00 Substrate SR25519 verify
+	_ "lux.network/precompile/ed25519"   // 0x3211 Ed25519 verify
+	_ "lux.network/precompile/secp256r1" // 0x0100 P-256 verify (EIP-7212)
+	_ "lux.network/precompile/sr25519"   // 0x0A00 Substrate SR25519 verify
 
 	// ── Post-Quantum (FIPS 203/204/205) ──────────────────
-	_ "github.com/luxfi/precompile/mldsa"    // 0x0200..06 ML-DSA verify (Dilithium)
-	_ "github.com/luxfi/precompile/mlkem"    // 0x0200..07 ML-KEM encap/decap (Kyber)
-	_ "github.com/luxfi/precompile/slhdsa"   // 0x0600..01 SLH-DSA verify (SPHINCS+)
-	_ "github.com/luxfi/precompile/corona" // 0x0200..0B Corona lattice threshold
+	_ "lux.network/precompile/mldsa"    // 0x0200..06 ML-DSA verify (Dilithium)
+	_ "lux.network/precompile/mlkem"    // 0x0200..07 ML-KEM encap/decap (Kyber)
+	_ "lux.network/precompile/slhdsa"   // 0x0600..01 SLH-DSA verify (SPHINCS+)
+	_ "lux.network/precompile/corona" // 0x0200..0B Corona lattice threshold
 
 	// ── Hashing ──────────────────────────────────────────
-	_ "github.com/luxfi/precompile/blake3" // 0x0500..04 Blake3 hash
+	_ "lux.network/precompile/blake3" // 0x0500..04 Blake3 hash
 
 	// ── Threshold Signatures ─────────────────────────────
-	_ "github.com/luxfi/precompile/cggmp21" // 0x0800..03 CGGMP21 ECDSA threshold
-	_ "github.com/luxfi/precompile/frost"   // 0x0800..02 FROST EdDSA threshold
+	_ "lux.network/precompile/cggmp21" // 0x0800..03 CGGMP21 ECDSA threshold
+	_ "lux.network/precompile/frost"   // 0x0800..02 FROST EdDSA threshold
 
 	// ── AI ────────────────────────────────────────────────
-	_ "github.com/luxfi/precompile/ai" // 0x0300 AI mining / inference
+	_ "lux.network/precompile/ai" // 0x0300 AI mining / inference
 
 	// ── Bridge ───────────────────────────────────────────
-	_ "github.com/luxfi/precompile/bridge" // 0x0440-0443 Gateway + Router + Verifier + Liquidity
+	_ "lux.network/precompile/bridge" // 0x0440-0443 Gateway + Router + Verifier + Liquidity
 
 	// ── FHE ──────────────────────────────────────────────
-	_ "github.com/luxfi/precompile/fhe" // 0x0700 Fully homomorphic encryption
+	_ "lux.network/precompile/fhe" // 0x0700 Fully homomorphic encryption
 
 	// ── ZK Proofs ────────────────────────────────────────
-	_ "github.com/luxfi/precompile/zk" // 0x0900 Groth16 + PLONK + fflonk + Halo2
+	_ "lux.network/precompile/zk" // 0x0900 Groth16 + PLONK + fflonk + Halo2
 
 	// ── Encryption / Privacy ─────────────────────────────
 	// NOTE: ecies/aes/chacha20 precompiles were deleted upstream (precompile
 	// >= v0.5.38): they require private/symmetric keys in calldata, which are
 	// irrecoverably exposed on-chain. Use hpke (public-key seal) + x25519
 	// (ephemeral DH) instead.
-	_ "github.com/luxfi/precompile/hpke" // 0x9200 Hybrid Public Key Encryption
-	_ "github.com/luxfi/precompile/ring" // 0x9202 Ring signatures
+	_ "lux.network/precompile/hpke" // 0x9200 Hybrid Public Key Encryption
+	_ "lux.network/precompile/ring" // 0x9202 Ring signatures
 
 	// ── DEX (LX Suite 0x9010-0x9080) ─────────────────────
-	_ "github.com/luxfi/precompile/dex" // Pool + Oracle + Router + Hooks + Flash + Book + Vault + Price + Lend + Repayer + Liquidator + Transmuter
+	_ "lux.network/precompile/dex" // Pool + Oracle + Router + Hooks + Flash + Book + Vault + Price + Lend + Repayer + Liquidator + Transmuter
 
 	// ── Graph ────────────────────────────────────────────
-	_ "github.com/luxfi/precompile/graph" // 0x0500 On-chain GraphQL
+	_ "lux.network/precompile/graph" // 0x0500 On-chain GraphQL
 
 	// ── Blob ─────────────────────────────────────────────
-	_ "github.com/luxfi/precompile/kzg4844" // 0xB002 EIP-4844 KZG commitments
+	_ "lux.network/precompile/kzg4844" // 0xB002 EIP-4844 KZG commitments
 
 	// ── Attestation ──────────────────────────────────────
-	_ "github.com/luxfi/precompile/attestation" // Remote attestation (TEE)
+	_ "lux.network/precompile/attestation" // Remote attestation (TEE)
 
 	// ── Registry ─────────────────────────────────────────
-	_ "github.com/luxfi/precompile/registry" // Precompile registry + BLS12-381 curves
+	_ "lux.network/precompile/registry" // Precompile registry + BLS12-381 curves
 
 	// ── REMOVED (umbrellas — use explicit imports above) ──
-	// _ "github.com/luxfi/precompile/pqcrypto"  — use mldsa + mlkem + slhdsa
-	// _ "github.com/luxfi/precompile/quantum"    — use mldsa + mlkem + slhdsa + corona
-	// _ "github.com/luxfi/precompile/threshold"  — use cggmp21 + frost + corona
+	// _ "lux.network/precompile/pqcrypto"  — use mldsa + mlkem + slhdsa
+	// _ "lux.network/precompile/quantum"    — use mldsa + mlkem + slhdsa + corona
+	// _ "lux.network/precompile/threshold"  — use cggmp21 + frost + corona
 )
 
 func main() {

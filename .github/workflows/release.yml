@@ -40,8 +40,8 @@ jobs:
       pre-build-command: |
         mkdir -p build
         (cd ${{ matrix.image.vm }} && \
-         GONOSUMCHECK=github.com/luxfi/* \
-         GONOSUMDB=github.com/luxfi/* \
+         GONOPROXY=lux.network/*,hanzo.ai/*,zap-proto.io/*,zoo.ngo/* \
+         GONOSUMDB=lux.network/*,hanzo.ai/*,zap-proto.io/*,zoo.ngo/* \
          CGO_ENABLED=${{ matrix.image.cgo }} \
          CGO_CFLAGS="${{ matrix.image.cgo == '1' && '-O2 -D__BLST_PORTABLE__' || '' }}" \
          go build -trimpath -ldflags="-s -w" -o ../build/${{ matrix.image.vm }} .)

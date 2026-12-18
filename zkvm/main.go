@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/log"
-	zvm "github.com/luxfi/node/vms/zkvm"
-	"github.com/luxfi/sys/ulimit"
-	"github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/rpc"
+	"lux.network/log"
+	zvm "lux.network/chains/zkvm"
+	"lux.network/sys/ulimit"
+	"lux.network/vm/chain"
+	"lux.network/vm/rpc"
 )
 
 func main() {

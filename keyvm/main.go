@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/keyvm"
-	"github.com/luxfi/sys/ulimit"
-	"github.com/luxfi/vm/chain"
-	"github.com/luxfi/vm/rpc"
+	"lux.network/log"
+	"lux.network/chains/keyvm"
+	"lux.network/sys/ulimit"
+	"lux.network/vm/chain"
+	"lux.network/vm/rpc"
 )
 
 func main() {
@@ -26,7 +26,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	f := keyvm.NewDefaultFactory()
+	f := &keyvm.Factory{}
 	raw, err := f.New(log.Root())
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "factory error: %s\n", err)

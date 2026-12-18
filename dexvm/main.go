@@ -8,10 +8,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/luxfi/log"
-	"github.com/luxfi/node/vms/dexvm"
-	"github.com/luxfi/sys/ulimit"
-	"github.com/luxfi/vm/rpc"
+	"lux.network/dex/pkg/dchain"
+	"lux.network/log"
+	"lux.network/sys/ulimit"
+	"lux.network/vm/chain"
+	"lux.network/vm/rpc"
 )
 
 func main() {
@@ -25,7 +26,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	vm := dexvm.NewChainVM(log.Root())
+	f := &dchain.Factory{}
+	raw, err := f.New(log.Root())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "factory error: %s\n", err)
+		os.Exit(1)
+	}
+
+	vm := raw.(chain.ChainVM)
 	if err := rpc.Serve(context.Background(), log.Root(), vm); err != nil {
 		fmt.Fprintf(os.Stderr, "rpc.Serve error: %s\n", err)
 		os.Exit(1)
