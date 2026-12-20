@@ -21,10 +21,10 @@ import (
 	_ "lux.network/precompile/sr25519"   // 0x0A00 Substrate SR25519 verify
 
 	// ── Post-Quantum (FIPS 203/204/205) ──────────────────
-	_ "lux.network/precompile/mldsa"    // 0x0200..06 ML-DSA verify (Dilithium)
-	_ "lux.network/precompile/mlkem"    // 0x0200..07 ML-KEM encap/decap (Kyber)
-	_ "lux.network/precompile/slhdsa"   // 0x0600..01 SLH-DSA verify (SPHINCS+)
 	_ "lux.network/precompile/corona" // 0x0200..0B Corona lattice threshold
+	_ "lux.network/precompile/mldsa"  // 0x0200..06 ML-DSA verify (Dilithium)
+	_ "lux.network/precompile/mlkem"  // 0x0200..07 ML-KEM encap/decap (Kyber)
+	_ "lux.network/precompile/slhdsa" // 0x0600..01 SLH-DSA verify (SPHINCS+)
 
 	// ── Hashing ──────────────────────────────────────────
 	_ "lux.network/precompile/blake3" // 0x0500..04 Blake3 hash
@@ -67,7 +67,6 @@ import (
 
 	// ── Registry ─────────────────────────────────────────
 	_ "lux.network/precompile/registry" // Precompile registry + BLS12-381 curves
-
 	// ── REMOVED (umbrellas — use explicit imports above) ──
 	// _ "lux.network/precompile/pqcrypto"  — use mldsa + mlkem + slhdsa
 	// _ "lux.network/precompile/quantum"    — use mldsa + mlkem + slhdsa + corona

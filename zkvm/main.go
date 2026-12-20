@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"os"
 
-	"lux.network/log"
 	zvm "lux.network/chains/zkvm"
+	"lux.network/log"
 	"lux.network/sys/ulimit"
 	"lux.network/vm/chain"
 	"lux.network/vm/rpc"
